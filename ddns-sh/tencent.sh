@@ -199,7 +199,7 @@ for tencentRecordEntry in "${tencentRecordArray[@]}"; do
     if [[ $found -eq 0 ]]; then
         # 删除记录
         delete_record "${tencent_RecordId}" 1>> info.log
-        writeErrMessage "delete" "${tencent_Name}"
+        writeErrMessage "delete" "${tencent_Name}.${domainName}"
     fi
 done
 
@@ -219,7 +219,7 @@ for tencentRecordEntry in "${tencentRecordArray[@]}"; do
                 fullDomain="$SubDomain"".""$domainName"
             fi
             modify_record "${tencent_RecordId}" 1>> info.log
-            writeErrMessage "update" "${tencent_Name}"
+            writeErrMessage "update" "${tencent_Name}.${domainName}"
             break  # 找到就跳出内层，避免重复
         fi
     done
@@ -240,6 +240,6 @@ for settingEntry in "${SubDomainArray[@]}"; do
     if [[ $found -eq 0 ]]; then
         # 新增记录
         create_record 1>> info.log
-        writeErrMessage "add" "${SubDomain}"
+        writeErrMessage "add" "${SubDomain}.${domainName}"
     fi
 done

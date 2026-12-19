@@ -93,7 +93,7 @@ get_zone_id() {
     zone_id=$(echo "$resp" | tr -d '\n' | sed -n 's/.*"result":\[{[^}]*"id":"\([a-f0-9]\{32\}\)".*/\1/p')
     if [ -z "$zone_id" ]; then
         echo "$resp" >> info.log
-        writeErrMessage "init" "@"
+        writeErrMessage "init" "@ 即 ${domainName}"
         return 1
     else
         CF_zoneID="$zone_id"
@@ -147,7 +147,7 @@ while [ "$page" -le "$total_pages" ]; do
     resp=$(cf_api GET "/zones/${CF_zoneID}/dns_records?type=${typeMode}&per_page=100&page=${page}")
     if ! echo "$resp" | grep -q '"success":true'; then
         echo "$resp" >> info.log
-        writeErrMessage "query" "@"
+        writeErrMessage "query" "@ 即 ${domainName}"
         exit 1
     fi
 
@@ -199,7 +199,7 @@ for CFRecordEntry in "${CFRecordArray[@]}"; do
     if [[ $found -eq 0 ]]; then
         resp=$(delete_record "${CF_ID}")
         echo "$resp" >> info.log
-        if ! writeErrMessage "delete" "${CF_RR}"; then
+        if ! writeErrMessage "delete" "${CF_RR}.${domainName}"; then
             failCount=$((failCount + 1))
         fi
     fi
@@ -235,7 +235,7 @@ for CFRecordEntry in "${CFRecordArray[@]}"; do
             fi
             resp=$(update_record "${CF_ID}" "${confProxied}")
             echo "$resp" >> info.log
-            if ! writeErrMessage "update" "${CF_RR}"; then
+            if ! writeErrMessage "update" "${CF_RR}.${domainName}"; then
                 failCount=$((failCount + 1))
             fi
             break  # 找到就跳出内层，避免重复
@@ -277,7 +277,7 @@ for settingEntry in "${SubDomainArray[@]}"; do
         fi
         resp=$(add_record "${confProxied}")
         echo "$resp" >> info.log
-        if ! writeErrMessage "add" "${SubDomain}"; then
+        if ! writeErrMessage "add" "${SubDomain}.${domainName}"; then
             failCount=$((failCount + 1))
         fi
     fi

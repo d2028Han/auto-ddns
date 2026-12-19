@@ -12,11 +12,11 @@ function logTotalEntries(){
 
 # ========== 参数校验 ==========
 # 没有参数传入 $1 为空，此时判断为假，执行 fileErr 函数，结束脚本。
-if [ -z $1 ];then logTotalEntries;echo -n "[$(date "+%G/%m/%d %H:%M:%S")] 执行方式错误(需跟配置文件)" >> info.log;exit 1;fi
+if [ -z $1 ];then logTotalEntries;echo "[$(date "+%G/%m/%d %H:%M:%S")] 执行方式错误(需跟配置文件)" >> info.log;exit 1;fi
 # -f 判断有没有这个文，没有就执行 fileErr 函数，结束脚本。
-if [ ! -f $1 ];then logTotalEntries;echo -n "[$(date "+%G/%m/%d %H:%M:%S")] 文件 $1 不存在" >> info.log;exit 1;fi  
+if [ ! -f $1 ];then logTotalEntries;echo "[$(date "+%G/%m/%d %H:%M:%S")] 文件 $1 不存在" >> info.log;exit 1;fi  
 # -s 判断文件是否为空，空则执行 fileErr 函数，结束脚本。
-if [ ! -s $1 ];then logTotalEntries;echo -n "[$(date "+%G/%m/%d %H:%M:%S")] $1 空文件" >> info.log;exit 1;fi
+if [ ! -s $1 ];then logTotalEntries;echo "[$(date "+%G/%m/%d %H:%M:%S")] $1 空文件" >> info.log;exit 1;fi
 
 # 下面代码不再使用 $1 变量，改用直观的 domain 变量
 domainName="$1"
@@ -172,14 +172,15 @@ gateway_ip4=$(ip route | awk '/^default/ {print $3; exit}')
 if [[ $gateway_ip4 =~ ^10.*|192.168.*|127.*|172.1[6-9].*|172.2[0-9].*|172.3[0-1].*|100.64.* ]];then
     if [[ $gateway_ip4 =~ ^100.64.* ]];then
         logTotalEntries
-        echo -n "[$(date "+%G/%m/%d %H:%M:%S")] 线路没有公网 IPv4 地址，当前网关 ${gateway_ip4} " >> info.log
-        currentIPv4="None"
+        echo "[$(date "+%G/%m/%d %H:%M:%S")] 线路没有公网 IPv4 地址，当前网关 ${gateway_ip4} " >> info.log
+        exit 0
     else
-        currentIPv4=$(wget -qO- -T2 http://ip.3322.net)
-        if [[ $currentIPv4 != ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]];then
+        currentIPv4=$(wget -qO- -T2 http://ip.3322.net 2>&1)
+        if [[ ! $currentIPv4 =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]];then
             logTotalEntries
-            echo -n "[$(date "+%G/%m/%d %H:%M:%S")] 线路或迟时问题没有返回公网 IPv4 地址，当前网关 ${gateway_ip4} "  >> info.log
-            currentIPv4="None"
+            echo "[$(date "+%G/%m/%d %H:%M:%S")] 线路或迟时问题没有返回公网 IPv4 地址，当前网关 ${gateway_ip4} "  >> info.log
+            echo "[$(date "+%G/%m/%d %H:%M:%S")] ${currentIPv4} "  >> info.log
+            exit 1
         fi
     fi
 else

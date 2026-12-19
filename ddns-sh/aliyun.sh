@@ -210,7 +210,7 @@ for aliRecordEntry in "${aliRecordArray[@]}"; do
         signaturenonce="${RANDOM}$(date +%s%N)"
         timestamp=`date -u "+%Y-%m-%dT%H:%M:%SZ"`
         delete_record ${ali_ID} 1>> info.log
-        writeErrMessage "delete" "${ali_RR}"
+        writeErrMessage "delete" "${ali_RR}.${domainName}"
         # 避免 API 调用过快，休息 1 秒
         # sleep $(RANDOM %3)            
     fi
@@ -236,7 +236,7 @@ for aliRecordEntry in "${aliRecordArray[@]}"; do
             signaturenonce="${RANDOM}$(date +%s%N)"
             timestamp=`date -u "+%Y-%m-%dT%H:%M:%SZ"`
             update_record ${ali_ID} 1>> info.log
-            writeErrMessage "update" "${SubDomain}"
+            writeErrMessage "update" "${SubDomain}.${domainName}"
             # 避免 API 调用过快，休息 1 秒
             # sleep $(RANDOM %3)            
             break  # 找到就跳出内层，避免重复
@@ -263,7 +263,7 @@ for settingEntry in "${SubDomainArray[@]}"; do
         signaturenonce="${RANDOM}$(date +%s%N)" 
         timestamp=`date -u "+%Y-%m-%dT%H:%M:%SZ"`
         add_record 1>> info.log
-        writeErrMessage "add" "${SubDomain}"
+        writeErrMessage "add" "${SubDomain}.${domainName}"
         # 避免 API 调用过快，休息 1 秒
         # sleep $(RANDOM %3)
     fi
